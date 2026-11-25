@@ -1,0 +1,25 @@
+{
+  "name": "book-digitizer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turns scanned books into proofread text and searchable PDFs",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:native": "mkdir -p bin && swiftc -O -swift-version 5 native/mactools.swift -o bin/mactools",
+    "digitize": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
