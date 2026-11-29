@@ -1,0 +1,65 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { init } from "./commands/init";
+import { render } from "./commands/render";
+import { Workspace } from "./workspace";
+
+const HELP = `Book Digitizer: turns scanned books into proofread text.
+
+Usage: pnpm digitize <command> <workspace> [options]
+
+Commands:
+  init <workspace> --pdf <file> --title <text>   Create a workspace for one book
+       [--layout spread|single] [--scale 2] [--ocr ar-SA,en-US]
+       [--page-anchor 5R=1] [--notes <text>] [--id <name>]
+  render <workspace> [--pages 16-18]     Render PDF pages to page images
+
+--pages takes PDF page numbers, such as 16-18 or 9,10.`;
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const envFile = path.resolve(here, "..", ".env");
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+async function main(): Promise<void> {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      pages: { type: "string" },
+      pdf: { type: "string" },
+      title: { type: "string" },
+      id: { type: "string" },
+      layout: { type: "string" },
+      scale: { type: "string" },
+      ocr: { type: "string" },
+      notes: { type: "string" },
+      "page-anchor": { type: "string" },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+
+  const [command, dir] = positionals;
+  if (!command || values.help) {
+    console.log(HELP);
+    return;
+  }
+  if (!dir) throw new Error(`"${command}" needs a workspace folder. Run with --help for usage.`);
+  if (command === "init") {
+    init(dir, { ...values, pageAnchor: values["page-anchor"] });
+    return;
+  }
+
+  const workspace = new Workspace(dir);
+  switch (command) {
+    case "render":
+      return render(workspace, values.pages);
+    default:
+      throw new Error(`Unknown command "${command}". Run with --help for usage.`);
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+});
