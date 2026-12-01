@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { init } from "./commands/init";
+import { ocr } from "./commands/ocr";
 import { render } from "./commands/render";
 import { Workspace } from "./workspace";
 
@@ -15,8 +16,9 @@ Commands:
        [--layout spread|single] [--scale 2] [--ocr ar-SA,en-US]
        [--page-anchor 5R=1] [--notes <text>] [--id <name>]
   render <workspace> [--pages 16-18]     Render PDF pages to page images
+  ocr <workspace> [--pages 16-18]        Read pages with Apple Vision text recognition
 
---pages takes PDF page numbers, such as 16-18 or 9,10.`;
+--pages takes PDF page numbers, such as 16-18 or 9,10. Add --force to redo work.`;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.resolve(here, "..", ".env");
@@ -35,6 +37,7 @@ async function main(): Promise<void> {
       ocr: { type: "string" },
       notes: { type: "string" },
       "page-anchor": { type: "string" },
+      force: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -54,6 +57,8 @@ async function main(): Promise<void> {
   switch (command) {
     case "render":
       return render(workspace, values.pages);
+    case "ocr":
+      return ocr(workspace, values.pages, values.force);
     default:
       throw new Error(`Unknown command "${command}". Run with --help for usage.`);
   }
