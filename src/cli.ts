@@ -2,8 +2,10 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { EFFORTS, type Effort } from "./claude";
 import { init } from "./commands/init";
 import { ocr } from "./commands/ocr";
+import { read } from "./commands/read";
 import { render } from "./commands/render";
 import { Workspace } from "./workspace";
 
@@ -17,6 +19,8 @@ Commands:
        [--page-anchor 5R=1] [--notes <text>] [--id <name>]
   render <workspace> [--pages 16-18]     Render PDF pages to page images
   ocr <workspace> [--pages 16-18]        Read pages with Apple Vision text recognition
+  read <workspace> [--pages 16-18]       Read pages with Claude (asks the API; costs money)
+       [--batch] [--collect] [--effort high] [--concurrency 3]
 
 --pages takes PDF page numbers, such as 16-18 or 9,10. Add --force to redo work.`;
 
@@ -37,6 +41,10 @@ async function main(): Promise<void> {
       ocr: { type: "string" },
       notes: { type: "string" },
       "page-anchor": { type: "string" },
+      batch: { type: "boolean" },
+      collect: { type: "boolean" },
+      effort: { type: "string" },
+      concurrency: { type: "string" },
       force: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
@@ -59,6 +67,20 @@ async function main(): Promise<void> {
       return render(workspace, values.pages);
     case "ocr":
       return ocr(workspace, values.pages, values.force);
+    case "read": {
+      const effort = (values.effort ?? "high") as Effort;
+      if (!EFFORTS.includes(effort)) throw new Error(`--effort must be one of: ${EFFORTS.join(", ")}`);
+      const concurrency = Number(values.concurrency ?? 3);
+      if (!Number.isInteger(concurrency) || concurrency < 1) throw new Error("--concurrency must be a whole number of 1 or more");
+      return read(workspace, {
+        pages: values.pages,
+        batch: values.batch,
+        collect: values.collect,
+        force: values.force,
+        effort,
+        concurrency,
+      });
+    }
     default:
       throw new Error(`Unknown command "${command}". Run with --help for usage.`);
   }
