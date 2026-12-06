@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { EFFORTS, type Effort } from "./claude";
+import { compare } from "./commands/compare";
 import { init } from "./commands/init";
 import { ocr } from "./commands/ocr";
 import { read } from "./commands/read";
@@ -21,6 +22,7 @@ Commands:
   ocr <workspace> [--pages 16-18]        Read pages with Apple Vision text recognition
   read <workspace> [--pages 16-18]       Read pages with Claude (asks the API; costs money)
        [--batch] [--collect] [--effort high] [--concurrency 3]
+  compare <workspace> [--pages 16-18]    Flag words where Claude and the OCR disagree
 
 --pages takes PDF page numbers, such as 16-18 or 9,10. Add --force to redo work.`;
 
@@ -81,6 +83,8 @@ async function main(): Promise<void> {
         concurrency,
       });
     }
+    case "compare":
+      return compare(workspace, values.pages);
     default:
       throw new Error(`Unknown command "${command}". Run with --help for usage.`);
   }
