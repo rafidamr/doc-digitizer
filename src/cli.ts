@@ -8,6 +8,7 @@ import { init } from "./commands/init";
 import { ocr } from "./commands/ocr";
 import { read } from "./commands/read";
 import { render } from "./commands/render";
+import { score } from "./commands/score";
 import { status } from "./commands/status";
 import { Workspace } from "./workspace";
 
@@ -24,6 +25,7 @@ Commands:
   read <workspace> [--pages 16-18]       Read pages with Claude (asks the API; costs money)
        [--batch] [--collect] [--effort high] [--concurrency 3]
   compare <workspace> [--pages 16-18]    Flag words where Claude and the OCR disagree
+  score <workspace> [--pages 16-18]      Error rates against proofread pages in review/
   status <workspace> [--pages 16-18]     Which steps are done for each page
 
 --pages takes PDF page numbers, such as 16-18 or 9,10. Add --force to redo work.`;
@@ -87,6 +89,8 @@ async function main(): Promise<void> {
     }
     case "compare":
       return compare(workspace, values.pages);
+    case "score":
+      return score(workspace, values.pages);
     case "status":
       return status(workspace, values.pages);
     default:
