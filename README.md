@@ -64,6 +64,14 @@ Conventions settled for Haywood & Nahmad (checked at about 3×):
 - Final yā' is usually printed without dots (ى).
 - The *Key*'s hand-lettered Arabic writes اَلْ (a straight fatha stroke) at the start of a sentence and ٱلْ (a blob-headed waṣla) after another word. The two marks look alike below about 8×.
 
+## Measuring accuracy
+
+1. Copy `claude/<page>.md` to `review/<page>.md`.
+2. Correct the copy against the page image.
+3. Run `score`.
+
+`score` reports error rates for letters, vowel marks and whole words, for both readers. It also reports how many of Claude's mistakes the comparison flagged.
+
 ## Notes
 
 - Claude calls use `claude-opus-5-5`. Direct calls have server-side refusal fallback turned on (`fallbacks: "default"`). The Batch API doesn't support fallback.
