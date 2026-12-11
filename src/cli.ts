@@ -10,6 +10,7 @@ import { read } from "./commands/read";
 import { render } from "./commands/render";
 import { score } from "./commands/score";
 import { status } from "./commands/status";
+import { adopt } from "./commands/adopt";
 import { lines, prompt, zoom } from "./commands/zoom";
 import { Workspace } from "./workspace";
 
@@ -33,6 +34,7 @@ Commands:
                                          Save an enlarged part of a page, to read small marks
   lines <workspace> --page p0017R [--lang en-US]
                                          Print each OCR line's position, to aim zoom strips
+  adopt <workspace> [--pages 16-18]      Record readings written in a Claude Code session
 
 --pages takes PDF page numbers, such as 16-18 or 9,10. Add --force to redo work.`;
 
@@ -107,6 +109,8 @@ async function main(): Promise<void> {
       return status(workspace, values.pages);
     case "prompt":
       return prompt(workspace);
+    case "adopt":
+      return adopt(workspace, values.pages);
     case "lines":
       if (!values.page) throw new Error(`"lines" needs --page, such as --page p0017R`);
       return lines(workspace, values.page, values.lang);
