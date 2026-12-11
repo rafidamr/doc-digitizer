@@ -10,6 +10,7 @@ import { read } from "./commands/read";
 import { render } from "./commands/render";
 import { score } from "./commands/score";
 import { status } from "./commands/status";
+import { lines, prompt, zoom } from "./commands/zoom";
 import { Workspace } from "./workspace";
 
 const HELP = `Book Digitizer: turns scanned books into proofread text.
@@ -27,6 +28,11 @@ Commands:
   compare <workspace> [--pages 16-18]    Flag words where Claude and the OCR disagree
   score <workspace> [--pages 16-18]      Error rates against proofread pages in review/
   status <workspace> [--pages 16-18]     Which steps are done for each page
+  prompt <workspace>                     Print the transcription rules for this book
+  zoom <workspace> --page p0017R --from 0.4 --to 0.7 [--left 0 --right 0.5] [--scale 2]
+                                         Save an enlarged part of a page, to read small marks
+  lines <workspace> --page p0017R [--lang en-US]
+                                         Print each OCR line's position, to aim zoom strips
 
 --pages takes PDF page numbers, such as 16-18 or 9,10. Add --force to redo work.`;
 
@@ -52,6 +58,12 @@ async function main(): Promise<void> {
       effort: { type: "string" },
       concurrency: { type: "string" },
       force: { type: "boolean" },
+      page: { type: "string" },
+      from: { type: "string" },
+      to: { type: "string" },
+      left: { type: "string" },
+      right: { type: "string" },
+      lang: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -93,6 +105,23 @@ async function main(): Promise<void> {
       return score(workspace, values.pages);
     case "status":
       return status(workspace, values.pages);
+    case "prompt":
+      return prompt(workspace);
+    case "lines":
+      if (!values.page) throw new Error(`"lines" needs --page, such as --page p0017R`);
+      return lines(workspace, values.page, values.lang);
+    case "zoom": {
+      if (!values.page) throw new Error(`"zoom" needs --page, such as --page p0017R`);
+      return zoom(
+        workspace,
+        values.page,
+        Number(values.from ?? 0),
+        Number(values.to ?? 1),
+        Number(values.scale ?? 2),
+        Number(values.left ?? 0),
+        Number(values.right ?? 1),
+      );
+    }
     default:
       throw new Error(`Unknown command "${command}". Run with --help for usage.`);
   }
